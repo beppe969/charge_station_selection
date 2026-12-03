@@ -1,0 +1,7 @@
+city,socket_class,travel_limit_km,sockets_in_city,reachable_p25,reachable_median,reachable_p75,sites_with_none,sites
+Washington,Level 2 or better,2.0,1051,197.0,376.0,512.0,0,251
+Washington,Level 2 or better,2.5,1051,297.0,533.0,600.5,0,251
+Washington,Level 2 or better,3.0,1051,455.5,594.0,715.0,0,251
+Washington,DC fast,2.0,63,7.0,9.0,15.0,41,251
+Washington,DC fast,2.5,63,11.0,17.0,21.0,21,251
+Washington,DC fast,3.0,63,16.0,21.0,23.0,8,251

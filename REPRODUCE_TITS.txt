@@ -63,3 +63,34 @@ Each takes well under a minute on a laptop. Outputs go to results/tits/.
        costs of 50 or 200 dollars. It supplies Table VII of the manuscript.
    Paired intervals use 2,000 bootstrap resamples of whole layouts (seed
    4577). The run takes about one minute with two workers.
+
+5. Manuscript figures (plot_driver_outcomes.py, make_city_maps.m)
+   Two scripts redraw figures of this version from archived summaries. They
+   read and draw only: no experiment is recomputed, no random number is
+   drawn and nothing under results/ is overwritten. Each finds its input by
+   walking up from its own file, so either command works from the package
+   root or from code/.
+
+       python code/plot_driver_outcomes.py --out figures/fig_driver_outcomes.pdf
+
+   reads results/tits/driver_outcomes_summary.csv and writes the two panels
+   of Section V-C: the spread of the per-driver cost change, and the
+   same-driver saving that survives a cap on any single driver's loss. No
+   number is written inside the script, so the figure follows the data if
+   Part 1 above is re-run. Without --out the PDF lands in the working
+   directory.
+
+   make_city_maps.m runs in MATLAB: open it and press Run. It reads
+   results/inventory_access.csv, keeps the records that
+   revised_primary_cities.py keeps (public_only and within_source_count),
+   and draws the three city networks over an Esri street basemap, one panel
+   per city, with marker area proportional to the ports at a site and
+   orange where a site has at least one DC fast port. It prints its totals
+   and warns if they no longer match Table II (251/1053, 168/598, 310/998).
+   The Mapping Toolbox and an internet connection are needed for the
+   basemap; without either the script falls back to plain axes and the
+   figure remains usable. The basemap is third-party cartography: it is
+   credited in the manuscript caption and declared on the submission form.
+
+   Both write vector PDFs with TrueType fonts (no Type 3) at 7.16 inches,
+   the IEEE double-column width.

@@ -41,6 +41,8 @@ outputs. Install the pinned environment first:
 | Table IX, sensitivity (without the taper row) | `revised_city_study.py` | `results/sensitivity_rows.tex` |
 | Table IX, DC charging taper row | `driver_outcomes.py` | `results/tits/taper_summary.csv` |
 | Section V-I, street-network distances | `road_study.py` | `results/roads/` |
+| Section IV-A, the three city networks over a street basemap | `make_city_maps.m` (MATLAB) | `figures/fig_networks_basemap.pdf` |
+| Section V-C, per-driver gains and losses, loss caps (figure) | `plot_driver_outcomes.py` | `figures/fig_driver_outcomes.pdf` |
 | Section V-J, inventory classification | `access_audit.py`, `revised_public_access.py` | `results/inventory_access.csv`, `results/access_summary.csv` |
 | Appendix A, weight calibration | `calibration_pareto.m` (MATLAB) | `results/extended/calibration_grid.csv` |
 | Appendix B, solver checks and timings | `verify_assignment.m` (MATLAB) | `results/solver/` |
@@ -52,18 +54,64 @@ Details of the T-ITS analyses are in `REPRODUCE_TITS.txt`.
 
 | Manuscript item | Script | Output |
 | --- | --- | --- |
+| Fig. 1, sockets reachable by rating and travel allowance; Section 3 numbers | `plot_power_access.py` | `figures/fig_power_access.pdf`, `results/submission/power_access_summary.csv` |
 | Table 1, travel range for full service; Section 4.1 numbers | `planning_study.py`, `manuscript_assets.py` | `results/planning/feasibility.csv`, `results/planning/frontier_rows.tex`, `results/planning/thresholds.csv` |
-| Fig. 1, full service by radius and the selected site | `planning_study.py`, `extended_city_analysis.py` | `results/extended/planning_decision.pdf` |
+| Fig. 2, full service by radius and the selected site | `planning_study.py`, `extended_city_analysis.py` | `results/extended/planning_decision.pdf` |
 | Table 2, shortage witness | `planning_study.py`, `extended_city_analysis.py` | `results/planning/witness.json`, `results/extended/witness_rows.tex` |
 | Table 3, held-out validation | `planning_study.py`, `manuscript_assets.py` | `results/planning/interventions.csv`, `results/planning/intervention_rows.tex` |
 | Table 4, travel allowance | `submission_sensitivities.py` | `results/submission/sensitivity_radius_rows.tex` |
+| Fig. 3, how the held-out batches divide by travel allowance | `plot_radius_sensitivity.py` | `figures/fig_radius_sensitivity.pdf` |
 | Table 5, street routing and site choice | `planning_routes.py`, `extended_city_analysis.py` | `results/planning/route_interventions.csv`, `results/extended/route_plan_rows.tex` |
 | Table 6, energy delivered under a shared connection | `tivoli_power_study.py` | `results/submission/power_rows.tex`, `results/submission/power_summary.csv` |
+| Fig. 4, energy delivered against charges completed | `plot_power_tradeoff.py` | `figures/fig_power_tradeoff.pdf` |
 | Street network preparation | `data_preparation/prepare_dc_roads.py` | `data/dc_road_blocks.csv.gz` |
 | Registry check for Tivoli Square | archived queries | `data_preparation/tivoli_registry_2026-11-22.json` |
 
 Details of the case-study analyses are in `REPRODUCE_SUBMISSION.txt`
 (questions 1 to 3) and `README.pdf`.
+
+## Figure scripts
+
+Five scripts only draw: they read an archived summary and write a PDF, without
+recomputing any experiment, drawing any random number or overwriting any
+result. Running them in any order is safe and leaves `results/` unchanged, with
+the single exception noted below. Each locates its input by walking up from its
+own file, so it works from `code/` or from the package root.
+
+| Script | Reads | Writes |
+| --- | --- | --- |
+| `plot_power_access.py` | `results/inventory_access.csv` | `figures/fig_power_access.pdf`, `results/submission/power_access_summary.csv` |
+| `plot_radius_sensitivity.py` | `results/submission/sensitivity_radius_summary.csv` | `figures/fig_radius_sensitivity.pdf` |
+| `plot_power_tradeoff.py` | `results/submission/power_summary.csv` | `figures/fig_power_tradeoff.pdf` |
+| `plot_driver_outcomes.py` | `results/tits/driver_outcomes_summary.csv` | `figures/fig_driver_outcomes.pdf` |
+| `make_city_maps.m` | `results/inventory_access.csv` | `figures/fig_networks_basemap.pdf` |
+
+```sh
+cd code
+python plot_power_access.py       --out ../figures/fig_power_access.pdf
+python plot_radius_sensitivity.py --out ../figures/fig_radius_sensitivity.pdf
+python plot_power_tradeoff.py     --out ../figures/fig_power_tradeoff.pdf
+python plot_driver_outcomes.py    --out ../figures/fig_driver_outcomes.pdf
+```
+
+Without `--out` the PDF lands in the working directory. `plot_power_access.py`
+is the exception to the read-only rule: it also writes
+`results/submission/power_access_summary.csv`, the six rows quoted in Section 3
+of the case study, next to the inventory it read rather than next to the
+working directory. It re-derives the inventory with the same filter as
+`revised_primary_cities.py` and stops short of drawing if the totals no longer
+match Table 2 of the case study (251 sites, 1053 sockets).
+
+`make_city_maps.m` runs in MATLAB: open it and press Run. It needs the Mapping
+Toolbox and an internet connection for the Esri street basemap; without either
+it falls back to plain axes and the figure is still usable. The basemap is
+third-party cartography and is credited in the manuscript caption. The script
+checks its own totals against Table II of the T-ITS paper (251/1053, 168/598,
+310/998) and warns if they drift.
+
+All five emit vector PDFs with TrueType fonts (`pdf.fonttype = 42`), so none
+carries a Type 3 font. Figure widths are 5.0 in for the case study (single
+column) and 7.16 in for the T-ITS paper (double column).
 
 ## Checking a rerun
 

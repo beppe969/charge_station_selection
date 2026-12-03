@@ -44,3 +44,14 @@ The [detailed guide](REPRODUCE_SUBMISSION.txt) describes the random seeds, scena
 ## Analyses for the IEEE T-ITS version
 
 The per-driver outcomes, DC charging-taper sensitivity, rolling-horizon dispatch, fast-port occupancy price and robustness checks added for the IEEE Transactions on Intelligent Transportation Systems version are described in `REPRODUCE_TITS.txt` and produced by `code/driver_outcomes.py` and `code/rolling_horizon.py`. Outputs are in `results/tits/`.
+
+## Redraw the manuscript figures
+
+Five scripts in `code/` redraw figures of the two manuscripts from the archived summaries in `results/`. They only read and draw: no experiment is recomputed and no result is overwritten, so they can be run in any order. `plot_power_access.py`, `plot_radius_sensitivity.py` and `plot_power_tradeoff.py` produce Figures 1, 3 and 4 of the case study; `plot_driver_outcomes.py` and the MATLAB script `make_city_maps.m` produce the per-driver outcome panels and the three city networks of the T-ITS version. PDFs go to `figures/`.
+
+```sh
+cd code
+python plot_power_access.py --out ../figures/fig_power_access.pdf
+```
+
+[PAPERS.md](PAPERS.md) lists what each one reads and writes, and the two reproduction guides describe them alongside the analyses they illustrate.

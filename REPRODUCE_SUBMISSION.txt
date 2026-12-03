@@ -116,6 +116,15 @@ kilowatt-hours, and changes in completion counts are per layout. The paired
 95% intervals use 5,000 resamples of whole layouts with seed 34019.
 power_rows.tex supplies the manuscript table.
 
+power_access_summary.csv is drawn rather than simulated: it tabulates the
+archived Washington inventory, not a new experiment. For each travel
+allowance and each socket rating it gives the sockets in the city and, over
+the 251 sites, the quartiles and median of the sockets reachable from a
+site together with the number of sites from which none is reachable. A site
+counts its own sockets, distances are straight-line on the local
+equirectangular projection, and "Level 2 or better" covers Level 2 and DC
+fast. plot_power_access.py writes it and Figure 1 of the manuscript.
+
 sensitivity_radius_layouts.csv gives service for each travel scenario and
 batch. sensitivity_radius_candidates.csv records the count of improving
 batches for each site. Site indices are zero-based and ordered by increasing
@@ -147,10 +156,11 @@ To check the frozen inputs separately, run the following in data/.
     shasum -a 256 -c inventory.sha256
 
 On systems with GNU coreutils the equivalent command is sha256sum -c
-inventory.sha256. From the replication package root, the three summary files
+inventory.sha256. From the replication package root, the four summary files
 can be checked with the following command and reference SHA-256 digests.
 
     shasum -a 256 results/submission/*summary.csv
+9e36518c5781dc2b71c00d5fbd9a3606607d7109dd77b4e70c55d096a4ab1a3e  results/submission/power_access_summary.csv
 7cf3f784da947238f132c89426fc10f6825ac49608edfe32d47913168b312fa4  results/submission/power_summary.csv
 2810f1bc77458ae3329cd42d9633365274aad57d04ef75b84f9c5c6a4aa12f24  results/submission/sensitivity_city_summary.csv
 d7047394056e5060ba3e5f3fd1f74114861311b2dab1f2ddd9c3641da8c4e8f7  results/submission/sensitivity_radius_summary.csv
@@ -158,6 +168,46 @@ d7047394056e5060ba3e5f3fd1f74114861311b2dab1f2ddd9c3641da8c4e8f7  results/submis
 The digests identify the exact bytes of the archived numerical summaries.
 When checking results on other software versions, allow for floating-point
 precision, solver choices among tied assignments and file-format differences.
+
+Manuscript figures
+------------------
+
+Three scripts redraw figures of the case study from the archived summaries.
+They read and draw only: no experiment is recomputed, no random number is
+drawn and no archived result is overwritten, so they can be run in any order
+and repeated safely. Each finds its input by walking up from its own file,
+so the commands work from the package root or from code/.
+
+    cd code
+    python plot_power_access.py       --out ../figures/fig_power_access.pdf
+    python plot_radius_sensitivity.py --out ../figures/fig_radius_sensitivity.pdf
+    python plot_power_tradeoff.py     --out ../figures/fig_power_tradeoff.pdf
+
+Without --out the PDF is written to the working directory.
+
+plot_power_access.py reads results/inventory_access.csv and draws Figure 1,
+the sockets reachable from each of the 251 Washington sites by rating and
+travel allowance. It is the one exception to the read-only rule above: it
+also writes results/submission/power_access_summary.csv, described earlier,
+next to the inventory it read rather than next to the working directory. It
+applies the same filter as revised_primary_cities.py and reports whether the
+totals still match Table 2 (251 sites, 1053 sockets); a mismatch is printed
+rather than silently drawn.
+
+plot_radius_sensitivity.py reads
+results/submission/sensitivity_radius_summary.csv and draws Figure 3, the
+96 held-out batches split into those already fully served, those whose
+shortage the selected site repairs and those that stay short, with the best
+of the 245 candidate sites marked for comparison.
+
+plot_power_tradeoff.py reads results/submission/power_summary.csv and draws
+Figure 4, energy delivered against charges completed at Tivoli Square as the
+departure window grows from four to eight hours.
+
+The three write vector PDFs with TrueType fonts (pdf.fonttype = 42, so no
+Type 3 font) at 5.0 inches, the single-column text width of the manuscript.
+They need only numpy, pandas and matplotlib from requirements.txt; SciPy is
+not used.
 
 Reproduce calibration, synthetic comparisons and solver checks
 --------------------------------------------------------------
