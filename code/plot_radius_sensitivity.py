@@ -7,11 +7,10 @@ results/submission/sensitivity_radius_summary.csv.
     python plot_radius_sensitivity.py
     python plot_radius_sensitivity.py --summary ../results/submission/sensitivity_radius_summary.csv
 
-Each bar splits the held-out batches three ways: those already fully served
-before any expansion, so with no shortage to repair; those whose shortage the
-selected site repairs; and those that stay short. The open marker is the best
-any of the candidate sites achieves, chosen after seeing the outcomes, so the
-gap between it and the shaded segment is what the selection gives up.
+Each batch falls into one of three groups: all requests already have a
+booking, the Tivoli socket admits one more driver, or some requests remain
+unserved and Tivoli makes no difference. The marker shows where the segment
+for additional bookings would end for the best site selected in hindsight.
 """
 
 import argparse
@@ -31,14 +30,14 @@ matplotlib.rcParams.update({
 })
 import matplotlib.pyplot as plt  # noqa: E402
 
-ALREADY = "0.78"       # batches with nothing to repair
-REPAIRED = "#d1562c"   # batches the selected site repairs
-SHORT = "0.93"         # batches that stay short
+ALREADY = "0.78"       # batches already fully served
+GAIN = "#d1562c"   # batches gaining one booking at Tivoli
+SHORT = "0.93"         # short batches with no gain at Tivoli
 
 
 def default_summary():
     here = Path(__file__).resolve().parent
-    for folder in [here, *here.parents[:4]]:
+    for folder in (here, *tuple(here.parents)[:4]):
         for rel in ("results/submission/sensitivity_radius_summary.csv",
                     "sensitivity_radius_summary.csv"):
             candidate = folder / rel
@@ -76,19 +75,19 @@ def main():
     fig, ax = plt.subplots(figsize=(5.0, 3.2))
 
     ax.bar(x, full, color=ALREADY, edgecolor="white", linewidth=0.6,
-           label="already fully served", zorder=2)
-    ax.bar(x, fixed, bottom=full, color=REPAIRED, edgecolor="white",
-           linewidth=0.6, label="shortage repaired by the selected site", zorder=2)
+           label="all drivers already served", zorder=2)
+    ax.bar(x, fixed, bottom=full, color=GAIN, edgecolor="white",
+           linewidth=0.6, label="one more booking at Tivoli", zorder=2)
     ax.bar(x, short, bottom=full + fixed, color=SHORT, edgecolor="white",
-           linewidth=0.6, label="still short", zorder=2)
+           linewidth=0.6, label="unserved drivers, no gain at Tivoli", zorder=2)
 
     # best of the candidate sites, chosen with hindsight
     for xi, f, b in zip(x, full, best):
         ax.plot([xi - 0.34, xi + 0.34], [f + b, f + b], color="0.15",
                 lw=1.0, ls=(0, (3, 2)), zorder=4,
-                label="best of 245 sites, in hindsight" if xi == 0 else None)
+                label="best site in hindsight" if xi == 0 else None)
 
-    # count of repaired batches: inside the segment when it is tall enough,
+    # number of batches gaining a booking: inside the segment when it is tall enough,
     # just above the bar when it is a sliver
     for xi, f, fx, sh in zip(x, full, fixed, short):
         if fx >= 8:
@@ -96,7 +95,7 @@ def main():
                     fontsize=8.5, color="white", zorder=5)
         elif fx > 0:
             ax.text(xi, f + fx + sh + 1.5, str(int(fx)), ha="center", va="bottom",
-                    fontsize=8.5, color=REPAIRED, zorder=5)
+                    fontsize=8.5, color=GAIN, zorder=5)
 
     ax.set_xticks(x)
     ax.set_xticklabels([label(v) for v in rows.travel_limit_km])
@@ -117,7 +116,7 @@ def main():
         tied = "" if r.n_sites_tied_for_best == 1 else \
                f"  ({int(r.n_sites_tied_for_best)} sites tied)"
         print(f"  {label(r.travel_limit_km):>8s}: {int(r.baseline_full):2d} already full, "
-              f"{int(r.target_improved):2d} repaired by the selected site, "
+              f"{int(r.target_improved):2d} gained one booking at Tivoli, "
               f"best {int(r.best_improved):2d}{tied}")
     print(f"written {args.out}")
 

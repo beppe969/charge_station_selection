@@ -1,7 +1,7 @@
 Charging-port assignment | Replication package, version 1.0
 =========================================================
 
-This guide accompanies main_submission.tex. The station inventories and the
+This guide covers the combined study and the Washington planning case study. The station inventories and the
 Washington street file in data/ are frozen inputs. Driver origins, requests,
 prices, external waits and access scenarios are simulated. A layout is one
 complete draw of the drivers and site conditions. All policies being compared
@@ -10,15 +10,14 @@ within that layout see the same underlying draw.
 Rebuild the paper and repeat the analyses
 -----------------------------------------
 
-The manuscript source is distributed separately. To typeset the paper from its
-source archive, open a terminal in the directory containing main_submission.tex
-and run the following command.
+The LaTeX sources are distributed separately. For the Washington case study,
+run the following command from the folder containing main_segan.tex,
+charging_refs.bib and Figures/.
 
-    latexmk -pdf main_submission.tex
+    latexmk -pdf main_segan.tex
 
-The archive includes the tables, figures and three bibliography databases that
-the manuscript uses. A TeX installation with elsarticle, the packages listed
-at the top of the manuscript, latexmk and BibTeX can build the paper directly.
+The earlier combined manuscript builds from its own source archive with
+latexmk -pdf main_submission.tex. Both manuscripts use elsarticle and BibTeX.
 
 To repeat the numerical work, use a writable clone of the repository or
 unpack the replication archive. Start in the directory containing this guide,
@@ -36,12 +35,13 @@ tests, and writes the manuscript numbers and tables in results/. One worker
 can be selected with --workers 1. The extended_city_analysis.py stage
 generates the city cost decomposition, the common-power comparison, the site and cost figures, and
 the planning tables in results/extended/. It checks reference costs and
-service against the primary experiments. The final stages repeat the five
-questions below. To rerun just those checks against the supplied results/
-archive, use the following two commands. Both read the local inputs.
+service against the primary experiments. The final stages cover the five
+questions below and the checks on driver origins and charging priority.
+To repeat these analyses with the archived inputs and baseline results, run
 
     python code/submission_sensitivities.py
     python code/tivoli_power_study.py
+    python code/planning_robustness.py
 
 Five questions tested for the submission
 ----------------------------------------
@@ -103,6 +103,27 @@ Five questions tested for the submission
    has the same value as a minute at the station. Benefits to extra drivers
    and the actual time required to accumulate requests are outside it.
 
+Driver origins and charging priority in the Washington case study
+----------------------------------------------------------------
+
+For Section 4.4, planning_robustness.py uses the same 96 held-out batches,
+tariffs, price caps, requests and 2 km travel limit. Only the origins change.
+The archived draw_positions function draws drivers around two centres with
+a standard deviation of 1.5 km along each axis. The seed sequence for batch
+j is [34019, 3, j, 2], starting with j = 0. The output under
+results/submission/two_centre_planning_layouts.csv records the unserved
+drivers, those with no acceptable port and how many of the 245 candidate
+sites would increase bookings. In 88 batches everyone can book. In the
+other eight, all nine unserved drivers lack an acceptable port.
+
+For Section 4.6, the same script replays the bookings in power_sessions.csv
+at a 14.4 kW connection. The two original drivers retain 7.2 kW each, and a
+third driver can draw up to 7.2 kW after the first original driver finishes.
+The output in results/submission/priority_power_summary.csv gives the mean
+energy and completed requests per batch and the number of third drivers
+who finish. By six hours the site delivers 75.22 kWh per batch on average.
+None of the 73 drivers assigned to the third socket completes by then.
+
 How to read the outputs
 -----------------------
 
@@ -156,12 +177,13 @@ To check the frozen inputs separately, run the following in data/.
     shasum -a 256 -c inventory.sha256
 
 On systems with GNU coreutils the equivalent command is sha256sum -c
-inventory.sha256. From the replication package root, the four summary files
+inventory.sha256. From the replication package root, the five summary files
 can be checked with the following command and reference SHA-256 digests.
 
     shasum -a 256 results/submission/*summary.csv
 9e36518c5781dc2b71c00d5fbd9a3606607d7109dd77b4e70c55d096a4ab1a3e  results/submission/power_access_summary.csv
 7cf3f784da947238f132c89426fc10f6825ac49608edfe32d47913168b312fa4  results/submission/power_summary.csv
+d9046995dedad2e5255e0a816ef1cf64aa36bf73de972e1a819f4e8b172a0a21  results/submission/priority_power_summary.csv
 2810f1bc77458ae3329cd42d9633365274aad57d04ef75b84f9c5c6a4aa12f24  results/submission/sensitivity_city_summary.csv
 d7047394056e5060ba3e5f3fd1f74114861311b2dab1f2ddd9c3641da8c4e8f7  results/submission/sensitivity_radius_summary.csv
 
@@ -196,9 +218,11 @@ rather than silently drawn.
 
 plot_radius_sensitivity.py reads
 results/submission/sensitivity_radius_summary.csv and draws Figure 3, the
-96 held-out batches split into those already fully served, those whose
-shortage the selected site repairs and those that stay short, with the best
-of the 245 candidate sites marked for comparison.
+96 held-out batches grouped by whether everyone could already book, whether
+the Tivoli socket added one booking, or whether the batch still had unserved
+drivers and gained no booking at Tivoli. At 2 km, 73 batches gained a booking
+and two additional batches reached full service. The marker shows the largest
+number of batches improved by any one of the 245 sites, chosen in hindsight.
 
 plot_power_tradeoff.py reads results/submission/power_summary.csv and draws
 Figure 4, energy delivered against charges completed at Tivoli Square as the

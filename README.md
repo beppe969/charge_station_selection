@@ -15,13 +15,14 @@ python -m pip install -r requirements.txt
 python run_revised.py --workers 2 --submission
 ```
 
-The runner verifies the five input checksums before computing the city comparisons, road distances, site-selection experiments and power-sharing results. It writes into `results/`, which already contains the paper’s outputs. The Python run uses the archived MATLAB solver timings. The calibration, synthetic experiments and independent solver checks have their own MATLAB commands in the [reproduction guide](REPRODUCE_SUBMISSION.txt).
+The runner verifies the five input checksums before computing the city comparisons, road distances, site-selection experiments and power-sharing results. It writes the numerical results to `results/` and redraws the case study’s travel-limit figure in `figures/`. The Python run uses the archived MATLAB solver timings. The calibration, synthetic experiments and independent solver checks have their own MATLAB commands in the [reproduction guide](REPRODUCE_SUBMISSION.txt).
 
-To repeat just the travel, connector, booking-delay and power-sharing comparisons using the archived baseline results, run
+To repeat the travel-limit, connector, booking-delay, driver-origin and power-sharing comparisons using the archived baseline results, run
 
 ```sh
 python code/submission_sensitivities.py
 python code/tivoli_power_study.py
+python code/planning_robustness.py
 ```
 
 ## Find a result
@@ -31,7 +32,8 @@ python code/tivoli_power_study.py
 | How much does joint booking save for the same drivers in each city? | [City policy comparisons](results/primary_city_summary.csv) and [cost components](results/extended/city_cost_components.csv) |
 | What changes with connector restrictions, and how long can confirmation wait before the savings disappear? | [Connector and delay results by city](results/submission/sensitivity_city_summary.csv) |
 | How often does another Washington port help as travel allowances change? | [Travel-limit results](results/submission/sensitivity_radius_summary.csv) and [all candidate sites](results/submission/sensitivity_radius_candidates.csv) |
-| How much electricity can the Tivoli Square ports deliver by departure? | [Completions and energy at four, six and eight hours](results/submission/power_summary.csv) |
+| Where does an extra socket help when requests originate around two centres? | [Unserved drivers and sites that could help, by batch](results/submission/two_centre_planning_layouts.csv) |
+| How much electricity can the Tivoli Square ports deliver by departure? | [Equal sharing at each connection rating](results/submission/power_summary.csv) and [priority for the two original bookings](results/submission/priority_power_summary.csv) |
 
 For example, across the 96 Washington test batches, two ports on a 14.4-kilowatt connection completed an average of 1.73 charges within six hours. Three ports sharing that connection equally completed 1.22, even though they delivered more energy. On a 21.6-kilowatt connection, three ports completed 1.92. These are simulations with simultaneous plug-in. The historical inventory and the later check on the site’s listing are documented in the [provenance note](data_preparation/inventory_provenance.txt).
 

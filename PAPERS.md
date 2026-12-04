@@ -60,15 +60,17 @@ Details of the T-ITS analyses are in `REPRODUCE_TITS.txt`.
 | Table 2, shortage witness | `planning_study.py`, `extended_city_analysis.py` | `results/planning/witness.json`, `results/extended/witness_rows.tex` |
 | Table 3, held-out validation | `planning_study.py`, `manuscript_assets.py` | `results/planning/interventions.csv`, `results/planning/intervention_rows.tex` |
 | Table 4, travel allowance | `submission_sensitivities.py` | `results/submission/sensitivity_radius_rows.tex` |
-| Fig. 3, how the held-out batches divide by travel allowance | `plot_radius_sensitivity.py` | `figures/fig_radius_sensitivity.pdf` |
+| Fig. 3, batches gaining one booking at Tivoli Square as travel limits change | `plot_radius_sensitivity.py` | `figures/fig_radius_sensitivity.pdf` |
+| Section 4.4, driver origins drawn around two centres | `planning_robustness.py` | `results/submission/two_centre_planning_layouts.csv` |
 | Table 5, street routing and site choice | `planning_routes.py`, `extended_city_analysis.py` | `results/planning/route_interventions.csv`, `results/extended/route_plan_rows.tex` |
 | Table 6, energy delivered under a shared connection | `tivoli_power_study.py` | `results/submission/power_rows.tex`, `results/submission/power_summary.csv` |
+| Section 4.6, priority for the two original Tivoli bookings | `planning_robustness.py` | `results/submission/priority_power_summary.csv` |
 | Fig. 4, energy delivered against charges completed | `plot_power_tradeoff.py` | `figures/fig_power_tradeoff.pdf` |
 | Street network preparation | `data_preparation/prepare_dc_roads.py` | `data/dc_road_blocks.csv.gz` |
 | Registry check for Tivoli Square | archived queries | `data_preparation/tivoli_registry_2026-11-22.json` |
 
 Details of the case-study analyses are in `REPRODUCE_SUBMISSION.txt`
-(questions 1 to 3) and `README.pdf`.
+(questions 1 to 3 and the section on driver origins and charging priority) and `README.pdf`.
 
 ## Figure scripts
 

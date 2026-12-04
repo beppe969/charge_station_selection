@@ -24,6 +24,8 @@ def main():
     python_study("extended_city_analysis.py")
     python_study("submission_sensitivities.py")
     python_study("tivoli_power_study.py")
+    python_study("planning_robustness.py")
+    python_study("plot_radius_sensitivity.py", "--out", "figures/fig_radius_sensitivity.pdf")
 
 
 if __name__ == "__main__":

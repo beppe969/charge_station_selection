@@ -51,8 +51,9 @@ def main():
     python_study("manuscript_assets.py")
     if args.submission:
         for study in ("extended_city_analysis.py", "submission_sensitivities.py",
-                      "tivoli_power_study.py"):
+                      "tivoli_power_study.py", "planning_robustness.py"):
             python_study(study)
+        python_study("plot_radius_sensitivity.py", "--out", "figures/fig_radius_sensitivity.pdf")
 
 
 if __name__ == "__main__":
