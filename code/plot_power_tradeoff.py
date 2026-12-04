@@ -44,7 +44,7 @@ ORDER = ["Two ports", "Three, shared", "Three, upgraded"]
 def default_summary():
     """results/submission/power_summary.csv, wherever this file sits."""
     here = Path(__file__).resolve().parent
-    for folder in [here, *here.parents[:4]]:
+    for folder in (here, *tuple(here.parents)[:4]):
         for rel in ("results/submission/power_summary.csv", "power_summary.csv"):
             candidate = folder / rel
             if candidate.is_file():

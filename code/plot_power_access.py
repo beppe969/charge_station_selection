@@ -53,7 +53,7 @@ FAST = "#d1562c"      # DC fast sockets alone
 def locate_inventory():
     """results/inventory_access.csv, wherever this file sits."""
     here = Path(__file__).resolve().parent
-    for folder in [here, *here.parents[:4]]:
+    for folder in (here, *tuple(here.parents)[:4]):
         for rel in ("results/inventory_access.csv", "inventory_access.csv"):
             candidate = folder / rel
             if candidate.is_file():
