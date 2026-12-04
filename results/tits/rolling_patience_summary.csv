@@ -1,0 +1,3 @@
+arrivals_per_min,patience_min,layouts,immediate_service_pct,arrival_order_service_pct,joint_service_pct,arrival_order_mean_unserved_request_kwh,joint_mean_unserved_request_kwh,fallback_usd,arrival_order_cost_per_request_usd,joint_cost_per_request_usd,break_even_fallback_usd
+4.5,30,30,97.9485596708,98.5946502058,96.0205761317,39.3876761204,52.6541279457,100,83.2768590561,80.8702725835,193.493287423
+4.5,15,30,96.2901234568,95.9526748971,94.6481481481,39.8027005485,51.2518821057,100,83.4910135031,80.9237898271,296.793486835

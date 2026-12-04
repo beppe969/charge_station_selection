@@ -63,6 +63,29 @@ Numerical outputs go to results/tits/.
    differences are in dollars per request. The _diff_lo and _diff_hi columns
    give 95% paired bootstrap intervals over layouts (2,000 resamples, seed 4577).
 
+   To reproduce the high-demand results on driver patience, missed energy
+   requests and the cost of a missed booking, run:
+
+       python code/rolling_patience.py --workers 2
+
+   The three policies see the same 1,620 arrivals on each of 30 Washington
+   layouts at 4.5 requests per minute. Each layout is run with both 30 and
+   15 minutes of patience. rolling_patience_layouts.csv records total energy
+   requested and the energy requested by drivers who obtained a booking.
+   The difference is the energy requested by drivers who went unserved.
+   Divide this difference, summed over layouts, by the total number of
+   missed bookings to obtain the mean request among those drivers.
+
+   rolling_patience_summary.csv reports the three service rates and compares
+   the two five-minute rules. For each policy let B be served_total_usd
+   (including confirmation delay) summed over layouts and divided by total
+   requests, and let f be the fraction of all requests that went unserved.
+   With the reservations held fixed, the mean cost per request at fallback
+   h is B + h*f. The break-even fallback in dollars per missed booking is
+   (B_arrival_order - B_joint) / (f_joint - f_arrival_order). The field is
+   empty if the two rules miss the same share. The mean unserved request is
+   empty for a rule that served everyone.
+
 4. Occupancy price and robustness of the rolling-horizon comparison
    (rolling_horizon.py --extensions)
 

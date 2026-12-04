@@ -31,6 +31,7 @@ def main():
     python_study("plot_driver_outcomes.py", "--out", "figures/fig_driver_outcomes.pdf")
     python_study("rolling_horizon.py", "--workers", workers)
     python_study("rolling_horizon.py", "--extensions", "--workers", workers)
+    python_study("rolling_patience.py", "--workers", workers)
 
 
 if __name__ == "__main__":

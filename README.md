@@ -47,6 +47,8 @@ The [detailed guide](REPRODUCE_SUBMISSION.txt) describes the random seeds, scena
 
 Run `python run_tits.py --workers 2` to reproduce the Python studies and Figure 3. The [T-ITS guide](REPRODUCE_TITS.txt) covers per-driver outcomes, charging taper, dispatch over time, fast-port occupancy prices and sensitivity checks. Table VII compares immediate booking with joint booking and with drivers choosing ports in arrival order every five minutes. The [paired results](results/tits/rolling_five_minute_summary.csv) report differences in service and cost for a common dispatch interval.
 
+At the busiest Washington arrival rate, `python code/rolling_patience.py --workers 2` reproduces the comparison with 15 or 30 minutes of patience. It also reports how much energy the drivers who missed out had requested and the value of a missed booking at which the two five-minute rules cost the same. See the [results by patience limit](results/tits/rolling_patience_summary.csv).
+
 ## Redraw the manuscript figures
 
 Five scripts in `code/` redraw figures of the two manuscripts from the archived summaries in `results/`. They only read and draw: no experiment is recomputed and no result is overwritten, so they can be run in any order. `plot_power_access.py`, `plot_radius_sensitivity.py` and `plot_power_tradeoff.py` produce Figures 1, 3 and 4 of the case study; `plot_driver_outcomes.py` and the MATLAB script `make_city_maps.m` produce the per-driver outcome panels and the three city networks of the T-ITS version. PDFs go to `figures/`.

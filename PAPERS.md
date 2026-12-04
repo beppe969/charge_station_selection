@@ -38,6 +38,7 @@ respective papers. To regenerate the shared planning inputs from scratch, use
 | Section V-F, forecast-guided booking | `revised_scarcity.py` | `results/scarcity_summary.csv` |
 | Fig. 5 and Table VII, rolling-horizon dispatch | `rolling_horizon.py` | `results/tits/rolling_horizon.pdf`, `results/tits/rolling_rows.tex` |
 | Table VII and Section V-G, five-minute arrival order and joint assignment | `rolling_horizon.py` | [Paired layouts](results/tits/rolling_five_minute_layouts.csv) and [policy comparisons](results/tits/rolling_five_minute_summary.csv) |
+| Table VII note and Sections V-G and VI, shorter patience, energy requested by unserved drivers and break-even fallback | `rolling_patience.py` | [Paired layouts](results/tits/rolling_patience_layouts.csv) and [results by patience limit](results/tits/rolling_patience_summary.csv) |
 | Table VIII, robustness; occupancy price | `rolling_horizon.py --extensions` | `results/tits/rolling_robustness_summary.csv`, `results/tits/rolling_throughput_summary.csv`, `results/tits/rolling_kappa_tuning.csv` |
 | Table IX, sensitivity (without the taper row) | `revised_city_study.py` | `results/sensitivity_rows.tex` |
 | Table IX, DC charging taper row | `driver_outcomes.py` | `results/tits/taper_summary.csv` |
