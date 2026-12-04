@@ -34,15 +34,16 @@ outputs. Install the pinned environment first:
 | Table IV, cost decomposition and common power | `extended_city_analysis.py` | `results/extended/component_rows.tex` |
 | Table V, per-driver gains and losses, loss caps | `driver_outcomes.py` | `results/tits/driver_rows.tex`, `results/tits/driver_outcomes_summary.csv` |
 | Table VI, connector restrictions and break-even delay | `submission_sensitivities.py` | `results/submission/sensitivity_city_rows.tex` |
-| Fig. 2, service and saving under load; Section V-E numbers | `revised_city_study.py`, `manuscript_assets.py` | `results/load_response.pdf`, `results/study_numbers.tex` |
+| Fig. 4, service and saving under load; Section V-E numbers | `revised_city_study.py`, `manuscript_assets.py` | `results/load_response.pdf`, `results/study_numbers.tex` |
 | Section V-F, forecast-guided booking | `revised_scarcity.py` | `results/scarcity_summary.csv` |
-| Fig. 3, Table VII, rolling-horizon dispatch | `rolling_horizon.py` | `results/tits/rolling_horizon.pdf`, `results/tits/rolling_rows.tex` |
+| Fig. 5 and Table VII, rolling-horizon dispatch | `rolling_horizon.py` | `results/tits/rolling_horizon.pdf`, `results/tits/rolling_rows.tex` |
+| Table VII and Section V-G, five-minute arrival order and joint assignment | `rolling_horizon.py` | [Paired layouts](results/tits/rolling_five_minute_layouts.csv) and [policy comparisons](results/tits/rolling_five_minute_summary.csv) |
 | Table VIII, robustness; occupancy price | `rolling_horizon.py --extensions` | `results/tits/rolling_robustness_summary.csv`, `results/tits/rolling_throughput_summary.csv`, `results/tits/rolling_kappa_tuning.csv` |
 | Table IX, sensitivity (without the taper row) | `revised_city_study.py` | `results/sensitivity_rows.tex` |
 | Table IX, DC charging taper row | `driver_outcomes.py` | `results/tits/taper_summary.csv` |
 | Section V-I, street-network distances | `road_study.py` | `results/roads/` |
-| Section IV-A, the three city networks over a street basemap | `make_city_maps.m` (MATLAB) | `figures/fig_networks_basemap.pdf` |
-| Section V-C, per-driver gains and losses, loss caps (figure) | `plot_driver_outcomes.py` | `figures/fig_driver_outcomes.pdf` |
+| Fig. 2, the three city networks over a street basemap | `make_city_maps.m` (MATLAB) | `figures/fig_networks_basemap.pdf` |
+| Fig. 3, per-driver gains and losses and caps on losses | `plot_driver_outcomes.py` | `figures/fig_driver_outcomes.pdf` |
 | Section V-J, inventory classification | `access_audit.py`, `revised_public_access.py` | `results/inventory_access.csv`, `results/access_summary.csv` |
 | Appendix A, weight calibration | `calibration_pareto.m` (MATLAB) | `results/extended/calibration_grid.csv` |
 | Appendix B, solver checks and timings | `verify_assignment.m` (MATLAB) | `results/solver/` |

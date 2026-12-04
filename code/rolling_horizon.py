@@ -15,6 +15,8 @@ minutes after arrival is lost.
 Policies
   Immediate     least-cost free eligible port at arrival; a request that finds
                 none retries each minute, in arrival order, until it expires.
+  Arrival order every five minutes, pending drivers choose the cheapest free
+                eligible port in chronological order, oldest request first.
   Batch(D)      every D minutes, a maximum-service minimum-cost assignment of
                 all pending requests to the free ports; leftovers carry over.
 
@@ -29,7 +31,8 @@ The --extensions run (i) tunes a fast-port occupancy price kappa on layouts
 comparison with a three-hour warm-up in a nine-hour horizon, patience of 15 or
 60 minutes, and fallback costs of 50 or 200 dollars.
 Writes results/tits/rolling_layouts.csv, rolling_summary.csv, rolling_rows.tex
-and rolling_horizon.pdf.
+and rolling_horizon.pdf. rolling_five_minute_layouts.csv and
+rolling_five_minute_summary.csv compare both five-minute policies and immediate booking.
 """
 
 import argparse
@@ -48,6 +51,7 @@ SPEED = 22.0  # km/h, average urban speed used for port holding times
 FALLBACK = 100.0
 RATES = {"moderate": 1.5, "heavy": 3.0, "saturated": 4.5}  # requests per minute
 WINDOWS = (1, 2, 5, 10, 15, 20, 30)
+ARRIVAL_ORDER = "Arrival order 5 min"
 TIME_VALUE = Scenario().time_value
 _INV = {}
 
@@ -74,9 +78,12 @@ def instance(rep, load_name, horizon=HORIZON):
                 horizon=horizon)
 
 
-def simulate(data, window, patience=PATIENCE, kappa=0.0, kappa_ports="fast", warmup=0.0, fallback=FALLBACK):
+def simulate(data, window, patience=PATIENCE, kappa=0.0, kappa_ports="fast", warmup=0.0, fallback=FALLBACK,
+             *, arrival_order=False):
     """window=None: immediate booking; otherwise batch interval in minutes.
 
+    In a batch, arrival_order processes pending drivers chronologically.
+    The default uses a joint assignment at each dispatch.
     kappa > 0 adds an occupancy price of kappa dollars per minute of port holding
     time to the dispatcher's scores, on fast ports only (kappa_ports="fast") or on
     every port ("all"). Reported costs exclude it. Metrics count only requests
@@ -99,6 +106,13 @@ def simulate(data, window, patience=PATIENCE, kappa=0.0, kappa_ports="fast", war
         port[j], decided[j] = i, t
         release[i] = t + H[j, i]
 
+    def book_cheapest(j, t):
+        options = np.flatnonzero(E[j] & (release <= t))
+        if not len(options):
+            return False
+        book(j, options[np.argmin(S[j, options])], t)
+        return True
+
     if window is None:
         queue = []
         nxt = 0
@@ -107,20 +121,14 @@ def simulate(data, window, patience=PATIENCE, kappa=0.0, kappa_ports="fast", war
             t += 1.0
             while nxt < n and a[nxt] <= t:
                 j = nxt
-                options = np.flatnonzero(E[j] & (release <= a[j]))
-                if len(options):
-                    book(j, options[np.argmin(S[j, options])], a[j])
-                else:
+                if not book_cheapest(j, a[j]):
                     queue.append(j)
                 nxt += 1
             keep = []
             for j in queue:
                 if t - a[j] > PATIENCE_:
                     continue
-                options = np.flatnonzero(E[j] & (release <= t))
-                if len(options):
-                    book(j, options[np.argmin(S[j, options])], t)
-                else:
+                if not book_cheapest(j, t):
                     keep.append(j)
             queue = keep
     else:
@@ -130,6 +138,11 @@ def simulate(data, window, patience=PATIENCE, kappa=0.0, kappa_ports="fast", war
             t += window
             pending = np.flatnonzero((a <= t) & (port < 0) & (t - a <= PATIENCE_))
             if not len(pending):
+                continue
+            if arrival_order:
+                # Request indices follow the sorted arrival times in instance().
+                for j in pending:
+                    book_cheapest(j, t)
                 continue
             free = np.flatnonzero(release <= t)
             if not len(free):
@@ -176,6 +189,9 @@ def run(task):
         r.update(layout=rep, load=load_name, policy="Immediate" if window is None else f"Batch {window} min",
                  window=0 if window is None else window)
         rows.append(r)
+    control = simulate(data, 5, arrival_order=True)
+    control.update(layout=rep, load=load_name, policy=ARRIVAL_ORDER, window=5)
+    rows.append(control)
     return rows
 
 
@@ -187,15 +203,17 @@ def ci(values, seed=4577):
     return values.mean(), lo, hi
 
 
-def summarize(raw):
+def summarize(raw, reference="Immediate"):
     rows = []
     keys = ("service_pct", "delay_min", "cost_served_usd", "cost_with_delay_usd", "fleet_cost_usd", "served_kwh",
             "hold_min", "fast_share_pct", "fast_request_kwh")
     for load_name, g in raw.groupby("load", sort=False):
-        ref = g[g.window == 0].set_index("layout").sort_index()
-        for window, h in g.groupby("window"):
-            h = h.set_index("layout").sort_index()
-            row = dict(load=load_name, window=window, policy=h.policy.iloc[0], layouts=len(h),
+        ref = g[g.policy == reference].set_index("layout", verify_integrity=True).sort_index()
+        for (window, policy), h in g.groupby(["window", "policy"]):
+            h = h.set_index("layout", verify_integrity=True).sort_index()
+            if not h.index.equals(ref.index):
+                raise ValueError(f"{policy} and {reference} need the same layouts for a paired comparison")
+            row = dict(load=load_name, window=window, policy=policy, layouts=len(h),
                        requests=int(h.requests.iloc[0]))
             for key in keys:
                 row[key] = h[key].mean()
@@ -247,19 +265,34 @@ def main():
     tasks = [(r, load_name) for load_name in RATES for r in range(args.layouts)]
     with ProcessPoolExecutor(max_workers=args.workers) as ex:
         raw = pd.DataFrame([row for rows in ex.map(run, tasks) for row in rows])
-    raw.to_csv(OUT / "rolling_layouts.csv", index=False, float_format="%.10g")
+    # The original window sweep has one policy per window. Keep its file
+    # format and Figure 5 stable for callers that index those data by window.
+    raw.loc[raw.policy != ARRIVAL_ORDER].to_csv(OUT / "rolling_layouts.csv", index=False, float_format="%.10g")
     summary = summarize(raw)
-    summary.to_csv(OUT / "rolling_summary.csv", index=False, float_format="%.10g")
+    sweep = summary.loc[summary.policy != ARRIVAL_ORDER]
+    sweep.to_csv(OUT / "rolling_summary.csv", index=False, float_format="%.10g")
+
+    five_minutes = raw.loc[raw.window.isin([0, 5])]
+    five_minutes.to_csv(OUT / "rolling_five_minute_layouts.csv", index=False, float_format="%.10g")
+    same_clock = summarize(five_minutes.loc[five_minutes.window == 5], reference=ARRIVAL_ORDER)
+    comparisons = pd.concat([
+        summary.loc[summary.window.isin([0, 5])].assign(reference="Immediate"),
+        same_clock.loc[same_clock.policy != ARRIVAL_ORDER].assign(reference=ARRIVAL_ORDER),
+    ], ignore_index=True)
+    comparisons.to_csv(OUT / "rolling_five_minute_summary.csv", index=False, float_format="%.10g")
+
     def signed(x):
         return f"{x:+.2f}".replace("+", "$+$").replace("-", "$-$")
 
     lines = []
     for load_name in RATES:
-        for r in summary[summary.load == load_name].sort_values("window").itertuples():
+        for r in summary[summary.load == load_name].itertuples():
             if r.window not in (0, 1, 5, 10, 20, 30):
                 continue
             first = f"{RATES[load_name]:g}" if r.window == 0 else ""
             name = "Immediate" if r.window == 0 else f"{r.window:g}"
+            if r.window == 5:
+                name = "5, arrival order" if r.policy == ARRIVAL_ORDER else "5, joint"
             diff = "---" if r.window == 0 else (
                 f"{signed(r.fleet_cost_usd_diff)} [{signed(r.fleet_cost_usd_diff_lo)}, {signed(r.fleet_cost_usd_diff_hi)}]")
             lines.append(
@@ -267,7 +300,7 @@ def main():
                 f"{r.fleet_cost_usd:.2f} & {diff} \\\\"
             )
     (OUT / "rolling_rows.tex").write_text("\n".join(lines) + "\n")
-    figure(summary, OUT / "rolling_horizon.pdf")
+    figure(sweep, OUT / "rolling_horizon.pdf")
     pd.set_option("display.width", 200)
     print(summary[["load", "window", "service_pct", "service_pct_diff", "service_pct_diff_lo", "service_pct_diff_hi",
                    "delay_min", "cost_served_usd", "cost_with_delay_usd", "fleet_cost_usd", "fleet_cost_usd_diff",

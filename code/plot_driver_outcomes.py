@@ -40,7 +40,7 @@ CAPS = [(0, "noloss"), (2, "cap2"), (5, "cap5"), (10, "cap10"), (20, "cap20")]
 def default_summary():
     """results/tits/driver_outcomes_summary.csv, wherever this file sits."""
     here = Path(__file__).resolve().parent
-    for folder in [here, *here.parents[:4]]:
+    for folder in (here, *tuple(here.parents)[:4]):
         for rel in ("results/tits/driver_outcomes_summary.csv",
                     "driver_outcomes_summary.csv"):
             candidate = folder / rel
@@ -129,7 +129,7 @@ def main():
     spread_panel(left, rows)
     cap_panel(right, rows)
     fig.tight_layout(pad=0.4, w_pad=1.6)
-    fig.savefig(args.out)
+    fig.savefig(args.out, metadata={"CreationDate": None})
 
     print(f"read {path}")
     for _, r in rows.iterrows():

@@ -45,7 +45,7 @@ The [detailed guide](REPRODUCE_SUBMISSION.txt) describes the random seeds, scena
 
 ## Analyses for the IEEE T-ITS version
 
-The per-driver outcomes, DC charging-taper sensitivity, rolling-horizon dispatch, fast-port occupancy price and robustness checks added for the IEEE Transactions on Intelligent Transportation Systems version are described in `REPRODUCE_TITS.txt` and produced by `code/driver_outcomes.py` and `code/rolling_horizon.py`. Outputs are in `results/tits/`.
+Run `python run_tits.py --workers 2` to reproduce the Python studies and Figure 3. The [T-ITS guide](REPRODUCE_TITS.txt) covers per-driver outcomes, charging taper, dispatch over time, fast-port occupancy prices and sensitivity checks. Table VII compares immediate booking with joint booking and with drivers choosing ports in arrival order every five minutes. The [paired results](results/tits/rolling_five_minute_summary.csv) report differences in service and cost for a common dispatch interval.
 
 ## Redraw the manuscript figures
 

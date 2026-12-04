@@ -28,6 +28,7 @@ def main():
     python_study("extended_city_analysis.py")
     python_study("submission_sensitivities.py")
     python_study("driver_outcomes.py", "--workers", workers)
+    python_study("plot_driver_outcomes.py", "--out", "figures/fig_driver_outcomes.pdf")
     python_study("rolling_horizon.py", "--workers", workers)
     python_study("rolling_horizon.py", "--extensions", "--workers", workers)
 

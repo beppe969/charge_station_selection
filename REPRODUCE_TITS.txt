@@ -1,17 +1,19 @@
 Charging-port assignment | Analyses added for the IEEE T-ITS version
 ====================================================================
 
-The IEEE Transactions on Intelligent Transportation Systems version of the
-manuscript (main_tits_v2.tex) adds three analyses to those described in
-REPRODUCE_SUBMISSION.txt. Both scripts use the pinned environment in
-requirements.txt (CPython 3.9, NumPy 1.20.3, SciPy 1.7.3, pandas 1.5.3,
-Matplotlib 3.4.3) and the source-reconciled public inventories. From the
-package root:
+The IEEE Transactions on Intelligent Transportation Systems manuscript
+(main_tits.tex) uses the source-reconciled public inventories. Install the
+pinned CPython 3.9 environment from requirements.txt. To regenerate the
+paper's Python analyses and Figure 3, run this from the package root:
+
+    python run_tits.py --workers 2
+
+To repeat only the per-driver study or Table VII, run the corresponding command:
 
     python code/driver_outcomes.py --workers 2
     python code/rolling_horizon.py --workers 2
 
-Each takes well under a minute on a laptop. Outputs go to results/tits/.
+Numerical outputs go to results/tits/.
 
 1. Per-driver outcomes of joint reassignment (driver_outcomes.py, Part 1)
    For the three cities at half load (30 layouts, three processing orders,
@@ -22,7 +24,7 @@ Each takes well under a minute on a laptop. Outputs go to results/tits/.
    who gain and lose, mean gains and losses, the gain-to-loss ratio and the
    savings when no driver may lose more than 0, 2, 5, 10 or 20 dollars
    (pairs exceeding the cap are removed before solving the assignment).
-   The zero-cap saving is exactly zero, as Proposition 4 of the manuscript
+   The zero-cap saving is exactly zero, as Proposition 2 of the manuscript
    (Pareto efficiency of sequential least-cost booking) predicts.
    driver_rows.tex supplies Table V.
 
@@ -34,16 +36,32 @@ Each takes well under a minute on a laptop. Outputs go to results/tits/.
    the sensitivity table.
 
 3. Rolling-horizon dispatch (rolling_horizon.py)
-   Washington, six hours of Poisson arrivals at 1.5, 3.0 or 4.5 requests per
-   minute, 30 layouts per rate (arrival seed [103721, 0, layout, 60607, rate
-   index]). Reservations hold a port from confirmation until departure
-   (travel at 22 km/h, site wait, charging session); requests unassigned
-   after 30 minutes are lost with a 100-dollar fallback. Immediate least-cost
-   booking is compared with maximum-service minimum-cost batches every 1, 2,
-   5, 10, 15, 20 or 30 minutes; confirmation delay is valued at 0.224 dollars
-   per minute. rolling_summary.csv holds paired differences with 95%
-   bootstrap intervals (2,000 resamples, seed 4577); rolling_horizon.pdf is
-   Fig. 3 of the manuscript and rolling_rows.tex a table of the same results.
+   Each six-hour run has 540, 1,080 or 1,620 requests (1.5, 3.0 or 4.5 per
+   minute). Arrival times are uniform over the horizon, as in a Poisson
+   process conditional on its count. The 30 layouts per rate use arrival
+   seed [103721, 0, layout, 60607, rate index]. A reservation holds its
+   port during travel at 22 km/h, the external wait and the charging
+   session. Drivers who receive an offer value each minute before
+   confirmation at $0.224. A request still unserved after 30 minutes incurs
+   a $100 fallback cost.
+
+   Immediate booking offers the cheapest eligible free port on arrival and
+   retries queued requests every minute. Joint booking maximizes service
+   and then minimizes cost at intervals of 1, 2, 5, 10, 15, 20 or 30 minutes.
+   The five-minute arrival-order policy uses the same dispatch times,
+   eligibility rules, port-holding rules and patience limits. At each
+   dispatch it considers pending requests oldest first, giving each the
+   cheapest eligible port still free. A driver without an offer can retry.
+
+   rolling_rows.tex supplies Table VII. rolling_layouts.csv and
+   rolling_summary.csv contain the window sweep used for Figure 5.
+   rolling_five_minute_layouts.csv contains the paired immediate, five-minute
+   arrival-order and five-minute joint results for each layout.
+   In rolling_five_minute_summary.csv, each _diff is policy minus reference.
+   The reference column identifies immediate booking or five-minute arrival
+   order. Service differences are in percentage points and fleet cost
+   differences are in dollars per request. The _diff_lo and _diff_hi columns
+   give 95% paired bootstrap intervals over layouts (2,000 resamples, seed 4577).
 
 4. Occupancy price and robustness of the rolling-horizon comparison
    (rolling_horizon.py --extensions)
@@ -60,25 +78,20 @@ Each takes well under a minute on a laptop. Outputs go to results/tits/.
    (b) rolling_robustness_summary.csv repeats the comparison with a three-
        hour warm-up in a nine-hour horizon (requests arriving after 180
        minutes are counted), patience of 15 or 60 minutes, and fallback
-       costs of 50 or 200 dollars. It supplies Table VII of the manuscript.
+       costs of 50 or 200 dollars. It supplies Table VIII of the manuscript.
    Paired intervals use 2,000 bootstrap resamples of whole layouts (seed
    4577). The run takes about one minute with two workers.
 
 5. Manuscript figures (plot_driver_outcomes.py, make_city_maps.m)
-   Two scripts redraw figures of this version from archived summaries. They
-   read and draw only: no experiment is recomputed, no random number is
-   drawn and nothing under results/ is overwritten. Each finds its input by
-   walking up from its own file, so either command works from the package
-   root or from code/.
+   Figure 3 shows which drivers gain or lose under joint assignment and how
+   much of the saving remains with a cap on each driver's loss. From the
+   package root, rebuild it with:
 
        python code/plot_driver_outcomes.py --out figures/fig_driver_outcomes.pdf
 
-   reads results/tits/driver_outcomes_summary.csv and writes the two panels
-   of Section V-C: the spread of the per-driver cost change, and the
-   same-driver saving that survives a cap on any single driver's loss. No
-   number is written inside the script, so the figure follows the data if
-   Part 1 above is re-run. Without --out the PDF lands in the working
-   directory.
+   The script finds results/tits/driver_outcomes_summary.csv relative to its
+   own location. From code/, running python plot_driver_outcomes.py without
+   arguments writes fig_driver_outcomes.pdf in the current directory.
 
    make_city_maps.m runs in MATLAB: open it and press Run. It reads
    results/inventory_access.csv, keeps the records that
