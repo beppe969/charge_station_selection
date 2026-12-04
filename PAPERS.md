@@ -6,7 +6,7 @@ this page says which scripts and outputs belong to which paper.
 
 | Paper | Venue | Runner |
 | --- | --- | --- |
-| *Joint Reservation of Electric Vehicle Charging Ports: Who Gains and When to Batch* | IEEE Transactions on Intelligent Transportation Systems | `python run_tits.py --workers 2` |
+| *Joint Reservation of Electric Vehicle Charging Ports: Who Benefits, and Is It Worth Delaying Confirmation?* | IEEE Transactions on Intelligent Transportation Systems | `python run_tits.py --workers 2` |
 | *Where would one more charging socket help? A matching-based case study* | Sustainable Energy, Grids and Networks | `python run_casestudy.py --workers 2` |
 
 Install the pinned environment with `python -m pip install -r requirements.txt`

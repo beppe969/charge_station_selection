@@ -1,8 +1,9 @@
 """Reproduce the results of the IEEE T-ITS paper from the archived inputs.
 
-"Joint Reservation of Electric Vehicle Charging Ports: Who Gains and When to
-Batch." The runner regenerates the three-city comparisons, the per-driver and
-taper analyses and the rolling-horizon studies. Studies that also serve the
+"Joint Reservation of Electric Vehicle Charging Ports: Who Benefits, and Is It
+Worth Delaying Confirmation?"
+The runner regenerates the three-city comparisons, the per-driver and taper
+analyses and the rolling-horizon studies. Studies that also serve the
 companion case-study paper read its archived outputs in results/planning/;
 run_revised.py regenerates everything. See PAPERS.md for the map from each
 table and figure to the script and output file.
