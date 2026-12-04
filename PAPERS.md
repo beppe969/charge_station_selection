@@ -9,10 +9,10 @@ this page says which scripts and outputs belong to which paper.
 | *Joint Reservation of Electric Vehicle Charging Ports: Who Gains and When to Batch* | IEEE Transactions on Intelligent Transportation Systems | `python run_tits.py --workers 2` |
 | *Where would one more charging socket help? A matching-based case study* | Sustainable Energy, Grids and Networks | `python run_casestudy.py --workers 2` |
 
-`python run_revised.py --submission` regenerates everything, including the
-intermediate files that one paper's runner reads from the other's archived
-outputs. Install the pinned environment first:
-`python -m pip install -r requirements.txt` (CPython 3.9).
+Install the pinned environment with `python -m pip install -r requirements.txt`
+on CPython 3.9. The two commands above reproduce the Python studies for their
+respective papers. To regenerate the shared planning inputs from scratch, use
+`python run_revised.py --submission` before the paper-specific runner.
 
 ## Shared core
 
